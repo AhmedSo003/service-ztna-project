@@ -1,0 +1,30 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: postgres-ztna
+    environment:
+      POSTGRES_DB: ztna_db
+      POSTGRES_USER: ztna_user
+      POSTGRES_PASSWORD: SecurePass2026!
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    restart: unless-stopped
+
+  flask-app:
+    build: ./flask-app
+    container_name: flask-app-ztna
+    ports:
+      - "5000:5000"
+    environment:
+      DB_HOST: postgres
+      DB_NAME: ztna_db
+      DB_USER: ztna_user
+      DB_PASSWORD: SecurePass2026!
+    depends_on:
+      - postgres
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
